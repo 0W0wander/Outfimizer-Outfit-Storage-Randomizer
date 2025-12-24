@@ -1,0 +1,12 @@
+﻿{
+  "manifest_version": 3,
+  "name": "Outfit Randomizer",
+  "version": "0.1",
+  "description": "Randomize your ROBLOX outfits",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["*://*.roblox.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Outfit Randomizer"
+  }
+}
