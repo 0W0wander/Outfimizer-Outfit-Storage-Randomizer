@@ -1,11 +1,55 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Outfit Randomizer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBLOX Outfit Randomizer</title>
+    <style>
+        body {
+            width: 300px;
+            padding: 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background: #1a1a2e;
+            color: #eee;
+        }
+        
+        h1 {
+            color: #00a2ff;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00a2ff, #0051ff);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #00b8ff, #0066ff);
+        }
+    </style>
 </head>
 <body>
-    <h1>Outfit Randomizer</h1>
-    <p>Coming soon...</p>
+    <h1>ROBLOX Outfit Randomizer</h1>
+    
+    <button id="btn-randomize" class="btn btn-primary">
+        Randomize Outfit
+    </button>
+    
+    <div id="status"></div>
+    
+    <script src="popup.js"></script>
 </body>
 </html>
