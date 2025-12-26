@@ -4,7 +4,14 @@
   "version": "0.1",
   "description": "Randomize your ROBLOX outfits",
   "permissions": ["activeTab", "storage"],
-  "host_permissions": ["*://*.roblox.com/*"],
+  "host_permissions": [
+    "*://*.roblox.com/*",
+    "https://avatar.roblox.com/*",
+    "https://users.roblox.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "Outfit Randomizer"
