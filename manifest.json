@@ -1,13 +1,20 @@
 ﻿{
   "manifest_version": 3,
   "name": "Outfit Randomizer",
-  "version": "0.1",
+  "version": "0.2",
   "description": "Randomize your ROBLOX outfits",
   "permissions": ["activeTab", "storage"],
   "host_permissions": [
     "*://*.roblox.com/*",
     "https://avatar.roblox.com/*",
     "https://users.roblox.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*.roblox.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
   ],
   "background": {
     "service_worker": "background.js"

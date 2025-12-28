@@ -1,0 +1,24 @@
+﻿/* Dice Button Styles */
+
+.roblox-outfit-dice-btn {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00a2ff, #0051ff);
+    border: 2px solid #ffffff;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px;
+    float: right;
+}
+
+.roblox-outfit-dice-btn:hover {
+    transform: scale(1.1);
+    background: linear-gradient(135deg, #00b8ff, #0066ff);
+}
