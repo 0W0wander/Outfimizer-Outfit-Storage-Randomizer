@@ -16,9 +16,21 @@ async function handleAction(request) {
             return { userId: await getAuthenticatedUserId() };
         case 'getUserOutfits':
             return { outfits: await getUserOutfits(request.userId) };
+        case 'getOutfitDetails':
+            return { details: await getOutfitDetails(request.outfitId) };
+        case 'randomizeOutfit':
+            return { result: await randomizeOutfit() };
         default:
             throw new Error('Unknown action: ' + request.action);
     }
+}
+
+async function getCsrfToken() {
+    const response = await fetch('https://auth.roblox.com/v2/logout', {
+        method: 'POST',
+        credentials: 'include'
+    });
+    return response.headers.get('x-csrf-token');
 }
 
 async function getAuthenticatedUserId() {
@@ -27,28 +39,41 @@ async function getAuthenticatedUserId() {
         credentials: 'include'
     });
     
-    if (!response.ok) {
-        throw new Error('Failed to get authenticated user');
-    }
-    
-    const data = await response.json();
-    return data.id;
+    if (!response.ok) throw new Error('Failed to get authenticated user');
+    return (await response.json()).id;
 }
 
 async function getUserOutfits(userId) {
     const url = `https://avatar.roblox.com/v2/avatar/users/${userId}/outfits?itemsPerPage=50&isEditable=true&outfitType=Avatar`;
-    
-    const response = await fetch(url, {
+    const response = await fetch(url, { method: 'GET', credentials: 'include' });
+    if (!response.ok) throw new Error('Failed to get outfits');
+    return (await response.json()).data || [];
+}
+
+async function getOutfitDetails(outfitId) {
+    const response = await fetch(`https://avatar.roblox.com/v1/outfits/${outfitId}/details`, {
         method: 'GET',
         credentials: 'include'
     });
+    if (!response.ok) throw new Error('Failed to get outfit details');
+    return await response.json();
+}
+
+async function randomizeOutfit() {
+    const userId = await getAuthenticatedUserId();
+    const outfits = await getUserOutfits(userId);
     
-    if (!response.ok) {
-        throw new Error('Failed to get outfits');
+    if (outfits.length === 0) {
+        throw new Error('No outfits found');
     }
     
-    const data = await response.json();
-    return data.data || [];
+    const randomIndex = Math.floor(Math.random() * outfits.length);
+    const selected = outfits[randomIndex];
+    
+    // TODO: Apply the outfit
+    console.log('Selected outfit:', selected.name);
+    
+    return { outfit: selected };
 }
 
 console.log('Background script loaded');

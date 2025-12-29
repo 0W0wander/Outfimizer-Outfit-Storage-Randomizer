@@ -22,3 +22,38 @@
     transform: scale(1.1);
     background: linear-gradient(135deg, #00b8ff, #0066ff);
 }
+
+.roblox-outfit-dice-btn.loading {
+    animation: dice-spin 0.5s linear infinite;
+}
+
+@keyframes dice-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Notifications */
+.roblox-outfit-notification {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    z-index: 10000;
+    animation: slideIn 0.3s ease-out;
+}
+
+.roblox-outfit-notification-success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.roblox-outfit-notification-error {
+    background: linear-gradient(135deg, #dc3545, #e83e8c);
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
