@@ -18,6 +18,8 @@ async function handleAction(request) {
             return { outfits: await getUserOutfits(request.userId) };
         case 'getOutfitDetails':
             return { details: await getOutfitDetails(request.outfitId) };
+        case 'applyOutfit':
+            return { result: await applyOutfit(request.outfitId) };
         case 'randomizeOutfit':
             return { result: await randomizeOutfit() };
         default:
@@ -38,7 +40,6 @@ async function getAuthenticatedUserId() {
         method: 'GET',
         credentials: 'include'
     });
-    
     if (!response.ok) throw new Error('Failed to get authenticated user');
     return (await response.json()).id;
 }
@@ -59,6 +60,42 @@ async function getOutfitDetails(outfitId) {
     return await response.json();
 }
 
+async function applyOutfit(outfitId) {
+    const csrfToken = await getCsrfToken();
+    const details = await getOutfitDetails(outfitId);
+    
+    // Set assets
+    const assetIds = details.assets.map(a => a.id || a);
+    const assetsResponse = await fetch('https://avatar.roblox.com/v2/avatar/set-wearing-assets', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify({ assets: assetIds.map(id => ({ id })) })
+    });
+    
+    if (!assetsResponse.ok) {
+        throw new Error('Failed to set assets');
+    }
+    
+    // Set body colors
+    if (details.bodyColors) {
+        await fetch('https://avatar.roblox.com/v1/avatar/set-body-colors', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify(details.bodyColors)
+        });
+    }
+    
+    return { outfit: { id: outfitId, name: details.name } };
+}
+
 async function randomizeOutfit() {
     const userId = await getAuthenticatedUserId();
     const outfits = await getUserOutfits(userId);
@@ -70,10 +107,7 @@ async function randomizeOutfit() {
     const randomIndex = Math.floor(Math.random() * outfits.length);
     const selected = outfits[randomIndex];
     
-    // TODO: Apply the outfit
-    console.log('Selected outfit:', selected.name);
-    
-    return { outfit: selected };
+    return await applyOutfit(selected.id);
 }
 
 console.log('Background script loaded');
