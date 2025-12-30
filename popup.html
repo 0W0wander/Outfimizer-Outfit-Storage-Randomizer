@@ -6,30 +6,40 @@
     <title>ROBLOX Outfit Randomizer</title>
     <style>
         body {
-            width: 300px;
+            width: 320px;
             padding: 15px;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            background: #1a1a2e;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
             color: #eee;
         }
         
         h1 {
             color: #00a2ff;
-            font-size: 18px;
+            font-size: 16px;
             text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
         }
         
         .btn {
             display: block;
             width: 100%;
-            padding: 12px;
+            padding: 10px;
             margin-bottom: 8px;
             border: none;
             border-radius: 6px;
-            font-size: 14px;
+            font-size: 13px;
             cursor: pointer;
         }
+        
+        .btn:last-child { margin-bottom: 0; }
         
         .btn-primary {
             background: linear-gradient(135deg, #00a2ff, #0051ff);
@@ -39,16 +49,47 @@
         .btn-primary:hover {
             background: linear-gradient(135deg, #00b8ff, #0066ff);
         }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: #1a1a2e;
+            color: #eee;
+            margin-bottom: 10px;
+        }
+        
+        #status {
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            color: #888;
+        }
     </style>
 </head>
 <body>
     <h1>ROBLOX Outfit Randomizer</h1>
     
-    <button id="btn-randomize" class="btn btn-primary">
-        Randomize Outfit
-    </button>
+    <div class="section">
+        <button id="btn-randomize" class="btn btn-success">
+            Apply Random Outfit
+        </button>
+    </div>
     
-    <div id="status"></div>
+    <div class="section">
+        <select id="outfit-select">
+            <option value="">-- Loading outfits... --</option>
+        </select>
+        <button id="btn-apply" class="btn btn-primary">Apply Selected</button>
+    </div>
+    
+    <div id="status">Ready</div>
     
     <script src="popup.js"></script>
 </body>
