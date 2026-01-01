@@ -1,5 +1,4 @@
-﻿// Background Service Worker
-// Handles outfit application with body colors and scales
+﻿// Outfimizer Background Service Worker
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     console.log('Background received:', request.action);
@@ -16,13 +15,19 @@ async function handleAction(request) {
         case 'getAuthenticatedUserId':
             return { userId: await getAuthenticatedUserId() };
         case 'getUserOutfits':
-            return { outfits: await getUserOutfits(request.userId) };
+            return { outfits: await getUserOutfits(request.userId, request.isEditable) };
         case 'getOutfitDetails':
             return { details: await getOutfitDetails(request.outfitId) };
         case 'applyOutfit':
             return { result: await applyOutfit(request.outfitId) };
         case 'randomizeOutfit':
             return { result: await randomizeOutfit() };
+        case 'getSavedOutfits':
+            return { outfits: await getSavedOutfits() };
+        case 'saveOutfit':
+            return { result: await saveOutfit(request.outfit) };
+        case 'deleteSavedOutfit':
+            return { result: await deleteSavedOutfit(request.outfitId) };
         default:
             throw new Error('Unknown action: ' + request.action);
     }
@@ -45,15 +50,14 @@ async function getAuthenticatedUserId() {
     return (await response.json()).id;
 }
 
-async function getUserOutfits(userId) {
-    const url = `https://avatar.roblox.com/v2/avatar/users/${userId}/outfits?itemsPerPage=50&isEditable=true&outfitType=Avatar`;
+async function getUserOutfits(userId, isEditable = true) {
+    const url = `https://avatar.roblox.com/v2/avatar/users/${userId}/outfits?itemsPerPage=50&isEditable=${isEditable}&outfitType=Avatar`;
     const response = await fetch(url, { method: 'GET', credentials: 'include' });
     if (!response.ok) throw new Error('Failed to get outfits');
     return (await response.json()).data || [];
 }
 
 async function getOutfitDetails(outfitId) {
-    // Try v3 first, fall back to v1
     let response = await fetch(`https://avatar.roblox.com/v3/outfits/${outfitId}/details`, {
         method: 'GET',
         credentials: 'include'
@@ -74,9 +78,7 @@ async function applyOutfit(outfitId) {
     const csrfToken = await getCsrfToken();
     const details = await getOutfitDetails(outfitId);
     
-    console.log('Applying outfit:', details.name);
-    
-    // 1. Set assets
+    // Set assets
     const assetIds = details.assets.map(a => a.id || a);
     await fetch('https://avatar.roblox.com/v2/avatar/set-wearing-assets', {
         method: 'POST',
@@ -88,7 +90,7 @@ async function applyOutfit(outfitId) {
         body: JSON.stringify({ assets: assetIds.map(id => ({ id })) })
     });
     
-    // 2. Set body colors
+    // Set body colors
     if (details.bodyColors) {
         await fetch('https://avatar.roblox.com/v1/avatar/set-body-colors', {
             method: 'POST',
@@ -101,7 +103,7 @@ async function applyOutfit(outfitId) {
         });
     }
     
-    // 3. Set scales
+    // Set scales
     if (details.scale) {
         await fetch('https://avatar.roblox.com/v1/avatar/set-scales', {
             method: 'POST',
@@ -114,28 +116,73 @@ async function applyOutfit(outfitId) {
         });
     }
     
-    // 4. Trigger redraw
-    await fetch('https://avatar.roblox.com/v1/avatar/redraw-thumbnail', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'X-CSRF-TOKEN': csrfToken }
-    });
+    // Trigger redraw
+    try {
+        await fetch('https://avatar.roblox.com/v1/avatar/redraw-thumbnail', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'X-CSRF-TOKEN': csrfToken }
+        });
+    } catch (e) {}
     
     return { outfit: { id: outfitId, name: details.name } };
 }
 
 async function randomizeOutfit() {
     const userId = await getAuthenticatedUserId();
-    const outfits = await getUserOutfits(userId);
+    const outfits = await getUserOutfits(userId, true);
     
     if (outfits.length === 0) {
         throw new Error('No outfits found');
     }
     
     const randomIndex = Math.floor(Math.random() * outfits.length);
-    const selected = outfits[randomIndex];
-    
-    return await applyOutfit(selected.id);
+    return await applyOutfit(outfits[randomIndex].id);
 }
 
-console.log('Background script loaded');
+// Saved outfits management
+async function getSavedOutfits() {
+    return new Promise(resolve => {
+        chrome.storage.local.get(['savedOutfits'], result => {
+            resolve(result.savedOutfits || []);
+        });
+    });
+}
+
+async function saveOutfit(outfit) {
+    const saved = await getSavedOutfits();
+    const existingIndex = saved.findIndex(o => o.id === outfit.id);
+    
+    if (existingIndex >= 0) {
+        saved[existingIndex] = outfit;
+    } else {
+        saved.push(outfit);
+    }
+    
+    return new Promise((resolve, reject) => {
+        chrome.storage.local.set({ savedOutfits: saved }, () => {
+            if (chrome.runtime.lastError) {
+                reject(new Error(chrome.runtime.lastError.message));
+            } else {
+                resolve({ saved: true, count: saved.length });
+            }
+        });
+    });
+}
+
+async function deleteSavedOutfit(outfitId) {
+    const saved = await getSavedOutfits();
+    const filtered = saved.filter(o => o.id !== outfitId);
+    
+    return new Promise((resolve, reject) => {
+        chrome.storage.local.set({ savedOutfits: filtered }, () => {
+            if (chrome.runtime.lastError) {
+                reject(new Error(chrome.runtime.lastError.message));
+            } else {
+                resolve({ deleted: true, count: filtered.length });
+            }
+        });
+    });
+}
+
+console.log('Outfimizer background script loaded');
