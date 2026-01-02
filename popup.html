@@ -132,6 +132,17 @@
             color: white;
         }
         
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            padding: 2px 4px;
+            font-size: 11px;
+        }
+        
+        .icon-btn:hover { color: #fff; }
+        
         .empty-text {
             color: #666;
             font-style: italic;
@@ -169,7 +180,14 @@
     </div>
     
     <div class="section">
-        <h3>Saved Outfits</h3>
+        <h3>
+            Saved Outfits
+            <span style="float: right;">
+                <button class="icon-btn" id="btn-export" title="Export">ðŸ“¤</button>
+                <button class="icon-btn" id="btn-import" title="Import">ðŸ“¥</button>
+            </span>
+        </h3>
+        <input type="file" id="import-file" accept=".json" style="display: none;">
         <div id="saved-outfits-list" class="outfit-list">
             <div class="empty-text">No saved outfits yet</div>
         </div>
@@ -180,3 +198,4 @@
     <script src="popup.js"></script>
 </body>
 </html>
+
