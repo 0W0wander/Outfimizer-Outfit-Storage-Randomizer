@@ -1,4 +1,27 @@
-﻿// Outfimizer Background Service Worker
+﻿// Listen for keyboard shortcut commands
+chrome.commands.onCommand.addListener(async (command) => {
+    if (command === 'randomize-outfit') {
+        console.log('Keyboard shortcut triggered');
+        
+        try {
+            const result = await randomizeOutfit();
+            const outfitName = result.outfit?.name || 'Unknown';
+            
+            // Send notification to active tab
+            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+            if (tabs[0] && tabs[0].url && tabs[0].url.includes('roblox.com')) {
+                await chrome.tabs.sendMessage(tabs[0].id, {
+                    action: 'showOutfitNotification',
+                    outfitName: outfitName,
+                    success: true
+                });
+            }
+        } catch (error) {
+            console.error('Shortcut failed:', error);
+        }
+    }
+});
+// Outfimizer Background Service Worker
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     console.log('Background received:', request.action);
@@ -186,3 +209,4 @@ async function deleteSavedOutfit(outfitId) {
 }
 
 console.log('Outfimizer background script loaded');
+

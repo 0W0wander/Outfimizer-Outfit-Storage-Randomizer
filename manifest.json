@@ -1,9 +1,18 @@
 ﻿{
   "manifest_version": 3,
   "name": "Outfimizer - Outfit Storage & Randomizer",
-  "version": "0.5",
+  "version": "0.8",
   "description": "Outfit storage and randomizer for ROBLOX",
-  "permissions": ["activeTab", "storage"],
+  "permissions": ["activeTab", "storage", "scripting", "tabs"],
+  "commands": {
+    "randomize-outfit": {
+      "suggested_key": {
+        "default": "Alt+R",
+        "mac": "Alt+R"
+      },
+      "description": "Randomize outfit"
+    }
+  },
   "host_permissions": [
     "*://*.roblox.com/*",
     "https://avatar.roblox.com/*",

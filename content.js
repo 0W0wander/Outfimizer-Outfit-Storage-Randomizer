@@ -60,3 +60,4 @@
         setTimeout(injectDiceButton, 1000);
     }
 })();
+
