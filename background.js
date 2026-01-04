@@ -97,6 +97,44 @@ async function getOutfitDetails(outfitId) {
     return await response.json();
 }
 
+
+// Convert hex color to BrickColor ID for proper skin colors
+function hexToBrickColorId(hex) {
+    if (!hex) return 1001;
+    
+    const h = hex.toUpperCase().replace('#', '');
+    
+    // Common skin tone mappings
+    const colorMap = {
+        'FFFFFF': 1,       // White
+        'F8F8F8': 1001,    // Institutional white
+        '000000': 26,      // Black
+        '1B2A35': 26,      // Black
+        '694028': 192,     // Reddish brown
+        'CC8E69': 1017,    // Nougat
+        'D3A681': 1007,    // Pastel brown
+        'EAB892': 5,       // Brick yellow
+        'E8B69F': 1030,    // Pastel orange
+    };
+    
+    if (colorMap[h]) return colorMap[h];
+    
+    // Default based on brightness
+    try {
+        const r = parseInt(h.substring(0, 2), 16);
+        const g = parseInt(h.substring(2, 4), 16);
+        const b = parseInt(h.substring(4, 6), 16);
+        const brightness = (r + g + b) / 3;
+        
+        if (brightness > 200) return 1001;
+        if (brightness > 150) return 1007;
+        if (brightness > 100) return 1017;
+        return 192;
+    } catch (e) {
+        return 1001;
+    }
+}
+
 async function applyOutfit(outfitId) {
     const csrfToken = await getCsrfToken();
     const details = await getOutfitDetails(outfitId);
@@ -113,8 +151,17 @@ async function applyOutfit(outfitId) {
         body: JSON.stringify({ assets: assetIds.map(id => ({ id })) })
     });
     
-    // Set body colors
+    // Set body colors using BrickColor IDs
     if (details.bodyColors) {
+        const colorsBody = {
+            headColorId: details.bodyColors.headColorId || hexToBrickColorId(details.bodyColors.headColor3),
+            torsoColorId: details.bodyColors.torsoColorId || hexToBrickColorId(details.bodyColors.torsoColor3),
+            rightArmColorId: details.bodyColors.rightArmColorId || hexToBrickColorId(details.bodyColors.rightArmColor3),
+            leftArmColorId: details.bodyColors.leftArmColorId || hexToBrickColorId(details.bodyColors.leftArmColor3),
+            rightLegColorId: details.bodyColors.rightLegColorId || hexToBrickColorId(details.bodyColors.rightLegColor3),
+            leftLegColorId: details.bodyColors.leftLegColorId || hexToBrickColorId(details.bodyColors.leftLegColor3)
+        };
+        
         await fetch('https://avatar.roblox.com/v1/avatar/set-body-colors', {
             method: 'POST',
             credentials: 'include',
@@ -209,4 +256,5 @@ async function deleteSavedOutfit(outfitId) {
 }
 
 console.log('Outfimizer background script loaded');
+
 
