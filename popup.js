@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         setStatus('Applying...');
         try {
             const res = await chrome.runtime.sendMessage({
-                action: 'applyOutfit',
+                action: 'applySavedOutfit',
                 outfitId: outfitId
             });
             if (res.success) {
@@ -185,5 +185,6 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 });
+
 
 

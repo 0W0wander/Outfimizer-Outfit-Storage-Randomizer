@@ -49,7 +49,9 @@ async function handleAction(request) {
             return { outfits: await getSavedOutfits() };
         case 'saveOutfit':
             return { result: await saveOutfit(request.outfit) };
-        case 'deleteSavedOutfit':
+        case 'applySavedOutfit':
+            return { result: await applySavedOutfit(request.outfitId) };
+                case 'deleteSavedOutfit':
             return { result: await deleteSavedOutfit(request.outfitId) };
         default:
             throw new Error('Unknown action: ' + request.action);
@@ -271,7 +273,93 @@ async function deleteSavedOutfit(outfitId) {
     });
 }
 
+
+// Apply a saved outfit from storage
+async function applySavedOutfit(outfitId) {
+    const saved = await getSavedOutfits();
+    const outfit = saved.find(o => o.id === outfitId);
+    
+    if (!outfit) {
+        throw new Error('Outfit not found in saved outfits');
+    }
+    
+    const csrfToken = await getCsrfToken();
+    
+    // Apply assets
+    await fetch('https://avatar.roblox.com/v2/avatar/set-wearing-assets', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify({ assets: outfit.assets.map(a => ({ id: a.id || a })) })
+    });
+    
+    // Apply body colors
+    if (outfit.bodyColors || outfit.bodyColorIds) {
+        const colorsBody = outfit.bodyColorIds || {
+            headColorId: hexToBrickColorId(outfit.bodyColors?.headColor3),
+            torsoColorId: hexToBrickColorId(outfit.bodyColors?.torsoColor3),
+            rightArmColorId: hexToBrickColorId(outfit.bodyColors?.rightArmColor3),
+            leftArmColorId: hexToBrickColorId(outfit.bodyColors?.leftArmColor3),
+            rightLegColorId: hexToBrickColorId(outfit.bodyColors?.rightLegColor3),
+            leftLegColorId: hexToBrickColorId(outfit.bodyColors?.leftLegColor3)
+        };
+        
+        await fetch('https://avatar.roblox.com/v1/avatar/set-body-colors', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify(colorsBody)
+        });
+    }
+    
+    // Apply scales
+    if (outfit.scale) {
+        await fetch('https://avatar.roblox.com/v1/avatar/set-scales', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify(outfit.scale)
+        });
+    }
+    
+    // Apply avatar type
+    if (outfit.playerAvatarType) {
+        try {
+            await fetch('https://avatar.roblox.com/v1/avatar/set-player-avatar-type', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ playerAvatarType: outfit.playerAvatarType })
+            });
+        } catch (e) {}
+    }
+    
+    // Trigger redraw
+    try {
+        await fetch('https://avatar.roblox.com/v1/avatar/redraw-thumbnail', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'X-CSRF-TOKEN': csrfToken }
+        });
+    } catch (e) {}
+    
+    return { applied: true, outfit: { id: outfit.id, name: outfit.name } };
+}
+
 console.log('Outfimizer background script loaded');
+
 
 
 
