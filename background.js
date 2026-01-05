@@ -173,7 +173,23 @@ async function applyOutfit(outfitId) {
         });
     }
     
-    // Set scales
+    // Set avatar type (R6/R15)
+    if (details.playerAvatarType) {
+        try {
+            await fetch('https://avatar.roblox.com/v1/avatar/set-player-avatar-type', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ playerAvatarType: details.playerAvatarType })
+            });
+        } catch (e) {
+            console.log('Could not set avatar type');
+        }
+    }
+        // Set scales
     if (details.scale) {
         await fetch('https://avatar.roblox.com/v1/avatar/set-scales', {
             method: 'POST',
@@ -256,5 +272,6 @@ async function deleteSavedOutfit(outfitId) {
 }
 
 console.log('Outfimizer background script loaded');
+
 
 
