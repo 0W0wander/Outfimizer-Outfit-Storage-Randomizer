@@ -116,6 +116,20 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Initialize
     await loadSavedOutfits();
     await loadOutfits();
+    // Storage info
+    async function updateStorageInfo() {
+        try {
+            const storageInfo = await chrome.storage.local.getBytesInUse(null);
+            const storageUsedMB = (storageInfo / (1024 * 1024)).toFixed(2);
+            const savedResponse = await chrome.runtime.sendMessage({ action: 'getSavedOutfits' });
+            const savedCount = savedResponse.outfits ? savedResponse.outfits.length : 0;
+            document.getElementById('storage-details').textContent = `Storage: ${storageUsedMB} MB / 10 MB â€¢ ${savedCount} outfits saved`;
+        } catch (error) {
+            document.getElementById('storage-details').textContent = 'Storage: Error';
+        }
+    }
+    
+    await updateStorageInfo();
     
     // Randomize button
     document.getElementById('btn-randomize').addEventListener('click', async () => {
@@ -185,6 +199,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 });
+
 
 
 
